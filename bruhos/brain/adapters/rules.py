@@ -63,6 +63,8 @@ class RulesPlanner(Planner):
             return [_c("release")]
 
         obj = _target(s)
+        if has("pick up", "grab") and not obj:
+            return [_c("grab")]                     # bare verb: close the hand on what is in reach
         if has("pick up", "grab", "take", "get", "hold") and obj:
             return [_c("walk_toward", target=obj), _c("grab")]
         if has("walk", "go", "come", "approach", "move") and obj:
@@ -71,6 +73,6 @@ class RulesPlanner(Planner):
             return [_c("look_at", target=obj)]
         if has("find", "where", "locate", "search", "detect", "see") and obj:
             return [_c("detect", target=obj)]
-        if has("what do you see", "look around", "what s around", "scan"):
+        if has("what do you see", "look around", "what s around", "scan", "detect", "search"):
             return [_c("detect")]
         return []
