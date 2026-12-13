@@ -38,6 +38,14 @@ def test_rules_bare_grab_and_detect_plan_the_no_arg_skill():
     assert [c.skill for c in plan] == ["walk_toward", "grab"]
     plan = planner.plan("Detect the red block.", obs, [])
     assert [(c.skill, c.args) for c in plan] == [("detect", {"target": "red_block"})]
+    # Pronoun forms are still bare; an unrecognised named target is not --
+    # it must stay no-plan instead of a blind grab / targetless scan.
+    for instruction, skill in [("Grab it.", "grab"), ("Pick it up please.", "grab"),
+                               ("Search for it.", "detect")]:
+        plan = planner.plan(instruction, obs, [])
+        assert [(c.skill, c.args) for c in plan] == [(skill, {})], instruction
+    for instruction in ("Grab the spoon.", "Pick up the cup.", "Search for my keys."):
+        assert planner.plan(instruction, obs, []) == [], instruction
 
 
 def test_recovery_reported_separately():
