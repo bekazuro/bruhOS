@@ -96,7 +96,8 @@ class OpenAICompatPlanner(Planner):
             # Some OpenAI-compatible servers return content as an array of
             # parts ({"type": "text", "text": ...}) instead of a string.
             content = "".join(part.get("text", "") for part in content
-                              if isinstance(part, dict) and part.get("type") == "text")
+                              if isinstance(part, dict) and part.get("type") == "text"
+                              and isinstance(part.get("text"), str))
             if not content:
                 raise ValueError("brain response content parts contain no text")
         return parse_plan(content)
