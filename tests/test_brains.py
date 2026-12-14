@@ -129,3 +129,16 @@ def test_openai_content_parts_response_parses():
     plan = OpenAICompatPlanner(base_url="https://x/v1", api_key="test-key", transport=transport).plan(
         "Wave.", SimBody().observe(), [])
     assert [c.skill for c in plan] == ["detect", "walk_toward", "grab", "walk_toward", "release"]
+
+
+def test_openai_content_parts_non_string_text_refused():
+    # A text part whose text is not a string counts as no text: the
+    # planner's error contract is ValueError, not a TypeError from join.
+    import pytest
+    for bad in (123, None):
+        def transport(url, headers, body, timeout, bad=bad):
+            content = [{"type": "text", "text": bad}]
+            return json.dumps({"choices": [{"message": {"content": content}}]}).encode()
+        with pytest.raises(ValueError, match="contain no text"):
+            OpenAICompatPlanner(base_url="https://x/v1", api_key="test-key", transport=transport).plan(
+                "Wave.", SimBody().observe(), [])
