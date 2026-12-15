@@ -116,10 +116,6 @@ class ElizaBridgeBody(Body):
                     self._deadman.set()
         except Exception:
             pass
-            # A halt/deadman/disconnect that lands during the final heartbeat
-            # never reaches the top-of-loop check, so re-check before success.
-            if self._halted.is_set() or self._deadman.is_set() or self._closed.is_set():
-                ok = False
         finally:
             self._closed.set()
             for done, _ in list(self._pending.values()):
@@ -138,10 +134,6 @@ class ElizaBridgeBody(Body):
             if not done.wait(self.timeout) or not box:
                 raise BridgeError(f"{command}: no response from bridge")
             return box[0]
-            # A halt/deadman/disconnect that lands during the final heartbeat
-            # never reaches the top-of-loop check, so re-check before success.
-            if self._halted.is_set() or self._deadman.is_set() or self._closed.is_set():
-                ok = False
         finally:
             self._pending.pop(rid, None)
 
