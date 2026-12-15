@@ -81,7 +81,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         not isinstance(receipt, str) for _, _, receipt in sinks.receipts)
     if not trace_saved:
         print("warning: episode trace was not saved (see sink receipt above)", file=sys.stderr)
-            return 0 if ep.success and trace_saved else 1
+    return 0 if ep.success and trace_saved else 1
 
 
 def cmd_eval(a: argparse.Namespace) -> int:
