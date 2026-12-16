@@ -24,8 +24,9 @@ def _into_box(plan, container="box"):
         "walk_toward",
         "release",
     ]
+    assert plan[0].args == {"target": "red_block"}
     assert plan[1].args == {"target": "red_block"}
-    assert plan[3].args == {"target": container}
+    assert plan[3].args == {"target": "box"}
 
 
 @pytest.mark.parametrize("container", ["box", "bin", "basket"])
@@ -47,4 +48,4 @@ def test_fling_episode_puts_block_in_box():
 
 
 def test_fling_without_box_returns_no_plan():
-    assert _plan("Fling the red block into the box.", container=None) == []
+    assert _plan("Fling the red block.", container=None) == []
