@@ -5,6 +5,11 @@ from bruhos.runtime import Runtime
 from bruhos.sim.kinematic import SimBody
 
 
+def plan(instruction):
+    calls = RulesPlanner().plan(instruction, SimBody().observe(), [])
+    return [(call.skill, call.args) for call in calls]
+
+
 @pytest.mark.parametrize(
     "instruction",
     [
@@ -15,10 +20,9 @@ from bruhos.sim.kinematic import SimBody
     ],
 )
 def test_check_out_the_room_plans_detect_scan(instruction):
-    planner = RulesPlanner()
-    assert planner.plan(instruction) == [("detect", {})]
-    assert planner.plan(instruction) == planner.plan("Look around.")
-    assert planner.plan(instruction) == planner.plan("Scan the room.")
+    assert plan(instruction) == [("detect", {})]
+    assert plan(instruction) == plan("Look around.")
+    assert plan(instruction) == plan("Scan the room.")
 
 
 def test_check_out_the_room_episode_succeeds_with_detect_plan():
@@ -28,6 +32,5 @@ def test_check_out_the_room_episode_succeeds_with_detect_plan():
 
 
 def test_named_target_and_past_tense_are_unchanged():
-    planner = RulesPlanner()
-    assert planner.plan("Look at the red block.") == [("look_at", {"target": "red_block"})]
-    assert planner.plan("Checked out the room.") == []
+    assert plan("Look at the red block.") == [("look_at", {"target": "red_block"})]
+    assert plan("Checked out the room.") == []
